@@ -3,7 +3,7 @@ import Link from "next/link";
 import { MantaPhone } from "./components/MantaPhone";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "https://bachelor.elfeel.me/" },
+  alternates: { canonical: "https://manta.elfeel.me/" },
 };
 
 const metrics = [

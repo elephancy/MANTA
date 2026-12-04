@@ -551,7 +551,7 @@ export function MantaPhone({ compact = false, state: controlledState, onStateCha
             </section>
             <div className="runtime-card">
               <strong>Backend and queue</strong>
-              <PhoneStatus label="Server endpoint" detail="bachelor.elfeel.me" state={state.backendConnected ? "Connected" : "Disconnected"} tone={state.backendConnected ? "good" : "warn"} />
+              <PhoneStatus label="Server endpoint" detail="manta.elfeel.me" state={state.backendConnected ? "Connected" : "Disconnected"} tone={state.backendConnected ? "good" : "warn"} />
               <PhoneStatus label="Policy sync" detail={state.backendConnected ? "Remote thresholds current" : "Using local defaults"} state={state.backendConnected ? "Synced" : "Local"} tone={state.backendConnected ? "good" : "warn"} />
               <PhoneStatus label="Export queue" detail={`${state.exportQueue} pending · 0 dead-letter`} state={state.exportQueue ? "Pending" : "Clear"} tone={state.exportQueue ? "warn" : "good"} />
               <div className="settings-actions">

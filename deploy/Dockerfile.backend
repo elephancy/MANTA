@@ -11,7 +11,7 @@ RUN groupadd --gid 10001 manta \
         --home-dir /nonexistent --shell /usr/sbin/nologin manta \
     && mkdir -p /data \
     && chown -R manta:manta /app /data
-USER manta
+USER manta:manta
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3).read()"

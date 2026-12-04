@@ -1357,7 +1357,6 @@ def _enqueue_and_try_forward(event_type: str, payload: dict) -> tuple[str, bool]
     if pending_items:
         _process_pending_item(pending_items[0])
         refreshed = storage.pending_events(now_epoch=int(time.time()), limit=1)
-        # If queue head changed, likely the previous item was sent/dead-lettered.
         forwarded = not refreshed or refreshed[0].event_id != pending_items[0].event_id
 
     return event_id, forwarded

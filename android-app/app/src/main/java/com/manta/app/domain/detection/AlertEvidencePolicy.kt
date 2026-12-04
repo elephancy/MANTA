@@ -11,14 +11,7 @@ data class AlertEvidenceDecision(
     val diagnostics: Map<String, Double>
 )
 
-/**
- * Converts high-recall model windows into user-visible alerts.
- *
- * Recall-heavy model modes can be noisy. This policy requires either explicit
- * single-window validation mode, known-danger evidence, an existing correlated
- * alert, a strong single-window score, or repeated detections in the same
- * app/session window before a new alert is persisted.
- */
+/** Gates alerts on corroboration, strong evidence, or explicit single-window validation. */
 class AlertEvidencePolicy(
     private val windowMillis: Long = 300_000L,
     private val serviceRequiredCount: Int = 2,

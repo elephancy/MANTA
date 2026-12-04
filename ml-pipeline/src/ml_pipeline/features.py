@@ -26,8 +26,7 @@ SERVER_ONLY_ENGINEERED_COLUMNS = [
     "novelty_shift",
 ]
 
-# Backwards-compatible alias used by the existing training scripts. This is now
-# intentionally the Android runtime feature contract, not every engineered column.
+# Legacy alias for the Android runtime feature contract.
 FEATURE_COLUMNS = PORTABLE_FEATURE_COLUMNS
 
 

@@ -2,11 +2,7 @@ package com.manta.app.domain.detection
 
 import com.manta.app.core.model.AlertSeverity
 
-/**
- * Prevents single-window spikes from immediately escalating to HIGH severity.
- *
- * HIGH is emitted only after a configurable streak of consecutive HIGH candidates.
- */
+/** Requires a configurable streak before escalating an app to HIGH. */
 class SeverityStabilityGate(
     private val requiredConsecutiveHigh: Int = 3
 ) {
