@@ -130,3 +130,6 @@ Caddyfile.*
 deploy/*
 !deploy/Dockerfile.backend
 !deploy/Dockerfile.website
+
+# Local dependencies, build output, and data
+/datasets/
