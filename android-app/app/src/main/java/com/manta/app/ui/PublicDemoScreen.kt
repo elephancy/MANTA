@@ -520,7 +520,7 @@ private fun DemoSettings(
                 Column(modifier = Modifier.padding(18.dp)) {
                     DemoStatusRow("Active detector", "Android RF · balanced", "Local", DemoLime)
                     DemoStatusRow("Shadow model", "Sequence detector", "Compare", DemoTeal)
-                    DemoStatusRow("Server endpoint", "bachelor.elfeel.me", "Connected", DemoTeal)
+                    DemoStatusRow("Server endpoint", "manta.elfeel.me", "Connected", DemoTeal)
                     DemoStatusRow("Export queue", "0 pending · 0 dead-letter", "Clear", DemoLime)
                 }
             }
