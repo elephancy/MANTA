@@ -1,0 +1,138 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
+/.codex
+
+
+# Logs
+*.log
+
+# Build artifacts
+build/
+out/
+node_modules/
+.next/
+playwright-report/
+test-results/
+website/playwright-report/
+website/test-results/
+
+# Java/Kotlin
+*.class
+.kotlin/
+hs_err_pid*
+replay_pid*
+
+# Android/Gradle
+.gradle/
+local.properties
+captures/
+android-app/.gradle/
+android-app/**/build/
+android-app/**/generated/
+android-app/app/schemas/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+backend-adapter/.venv/
+ml-pipeline/.venv/
+
+# Python build/distribution
+*.egg-info/
+dist/
+
+# Adapter runtime state
+backend-adapter/*.db
+backend-adapter/tests/*.db
+backend-adapter/.env
+
+# Data and model artifacts
+ml-pipeline/data/
+ml-pipeline/artifacts/
+ml-pipeline/reports/
+ml-pipeline/experiment-runs/
+*.joblib
+*.tflite
+
+# Archives
+*.zip
+*.tar.gz
+*.rar
+
+# Env/Config files
+*.env
+*.env.*
+.env
+.env.*
+config.*
+!.env.example
+
+# Local deployment/server-only files
+Dockerfile
+Dockerfile.*
+.dockerignore
+docker-compose.yml
+docker-compose.yaml
+docker-compose.*.yml
+docker-compose.*.yaml
+compose.yml
+compose.yaml
+compose.*.yml
+compose.*.yaml
+.docker/
+deploy/
+Caddyfile
+Caddyfile.*
+
+# notes
+/notes.txt
+/notes/
+
+# cloudflared stuff
+/cloudflared.exe
+
+# executables
+*.exe
+
+# datasets
+/ml-pipeline/downloads/
+
+# reports
+/reports/
+/exports/
+
+# Local assets
+/presentation/
+/media/
+/docs/designs/
+/website/public/manta-thesis.pdf
+
+# Local logos
+/Logo.png
+/Logo.ico
+/logo.png
+/logo.ico
+
+# Source-owned production image definitions
+!deploy/
+deploy/*
+!deploy/Dockerfile.backend
+!deploy/Dockerfile.website
+
+# Local dependencies, build output, and data
+/datasets/
+
+# TypeScript incremental cache
+*.tsbuildinfo

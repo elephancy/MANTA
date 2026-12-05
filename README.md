@@ -1,0 +1,54 @@
+# MANTA
+
+MANTA (Mobile Anomaly and Network Threat Analysis) detects anomalies in encrypted traffic using flow metadata. The Android app scores flows on-device and supports privacy-tiered export and optional backend/SIEM integration.
+
+## Components
+- [Android endpoint](android-app/README.md) - MANTA Endpoint app for Android (`VpnService`, flow pipeline, local storage, privacy controls, on-device scoring, export queue, policy sync)
+- [Backend adapter](backend-adapter/README.md) - MANTA Backend Adapter (FastAPI ingest, queueing, triage, policy APIs, model control, optional SIEM forwarding)
+- `website/` - [public thesis and demo](https://manta.elfeel.me/)
+- [ML pipeline](ml-pipeline/README.md) - feature extraction, model training, evaluation, privacy/utility benchmarking, experiment orchestration, artifact export
+- `docs/` - scope, feature checklist, references, licenses, and architecture-facing project documentation
+- [Thesis](thesis-paper/README.md) - manuscript source and bibliography
+- `tools/` - helper scripts for experiment operations and project maintenance
+
+## Core Docs
+- `docs/FEATURES.md` - feature checklist and implementation scope grouped by subsystem
+- `docs/REFERENCES.md` - implementation references, literature register, and thesis-story paper links
+- `docs/LICENSES.md` - license, dataset, and raw-vs-derived data compliance policy
+- `docs/EVIDENCE_PACKAGE.md` - appendix/publication evidence archiving flow
+
+## Quick Start
+
+### Backend adapter
+```bash
+cd backend-adapter
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .[test]
+export ADAPTER_SHARED_TOKEN='replace-with-long-random-token'
+export ADAPTER_OPERATOR_TOKEN='replace-with-a-different-long-random-token'
+uvicorn app.main:app --host 0.0.0.0 --port 8080
+```
+
+### Website
+```bash
+cd website
+npm install
+cp ../main.pdf public/manta-thesis.pdf
+npm run dev
+```
+
+### ML pipeline
+```bash
+cd ml-pipeline
+python -m venv .venv
+source .venv/bin/activate
+pip install -e .[test]
+pytest -q -s tests
+```
+
+### Android app
+- Open `android-app/` in Android Studio.
+- Configure the backend URL and token in the app.
+- Choose the privacy tier you want for local-only, off, low, medium, strict, or custom export behavior.
+- Accept consent, start capture, and validate alerts, export, and policy sync.

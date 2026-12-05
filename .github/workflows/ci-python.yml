@@ -1,0 +1,177 @@
+name: CI (Python)
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+
+jobs:
+  repo-sanity:
+    name: Repo sanity checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Legacy naming guard
+        run: python tools/check_legacy_naming.py
+
+      - name: Verify private deployment boundary
+        run: python tools/check_deployment_boundary.py
+
+      - name: Python syntax checks
+        run: |
+          python -m py_compile \
+            backend-adapter/app/main.py \
+            backend-adapter/app/models.py \
+            backend-adapter/app/storage.py \
+            backend-adapter/app/remote_modeling.py \
+            ml-pipeline/src/ml_pipeline/train_remote_backend_model.py \
+            tools/check_legacy_naming.py
+
+  backend-tests:
+    permissions:
+      contents: read
+    name: Backend adapter tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: backend-adapter/pyproject.toml
+
+      - name: Install backend dependencies
+        run: |
+          cd backend-adapter
+          python -m pip install --upgrade pip
+          pip install -e .[test,audit]
+
+      - name: Audit backend runtime and test dependencies
+        run: |
+          python -m pip list --format=freeze --exclude-editable > "$RUNNER_TEMP/audit-requirements.txt"
+          python -m pip_audit --strict --disable-pip --no-deps --vulnerability-service osv -r "$RUNNER_TEMP/audit-requirements.txt"
+
+      - name: Run backend tests
+        run: |
+          cd backend-adapter
+          pytest -q tests --cov=app --cov-branch --cov-report=term-missing --cov-report=xml:coverage.xml
+      - name: Preserve manta-backend coverage
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: coverage-manta-backend
+          path: backend-adapter/coverage.xml
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload manta-backend coverage to Codecov
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CODECOV_UPLOAD_ENABLED == 'true'
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: false
+          files: ./backend-adapter/coverage.xml
+          disable_search: true
+          fail_ci_if_error: true
+          version: v11.3.1
+          cleanup: true
+
+  ml-tests:
+    name: MANTA ML pipeline tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: ml-pipeline/pyproject.toml
+
+      - name: Install ML dependencies
+        run: |
+          cd ml-pipeline
+          python -m pip install --upgrade pip
+          pip install -e .[test,audit]
+
+      - name: Audit ML runtime and test dependencies
+        run: |
+          python -m pip list --format=freeze --exclude-editable > "$RUNNER_TEMP/audit-requirements.txt"
+          python -m pip_audit --strict --disable-pip --no-deps --vulnerability-service osv -r "$RUNNER_TEMP/audit-requirements.txt"
+
+      - name: Run ML tests
+        run: |
+          cd ml-pipeline
+          pytest -q tests
+
+  website:
+    name: Website release build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Install exact website dependencies
+        run: npm ci
+
+      - name: Audit runtime and development dependencies
+        run: npm audit --audit-level=high
+
+      - name: Check website types
+        run: npm run typecheck
+
+      - name: Build release website
+        run: npm run build
+
+      - name: Verify public crawl routes
+        run: |
+          set -euo pipefail
+          PORT=3000 HOSTNAME=127.0.0.1 node .next/standalone/server.js > /tmp/manta-web.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$web_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3000/robots.txt > /tmp/manta-robots.txt; then break; fi
+            sleep 1
+          done
+          grep -q 'Sitemap: https://manta.elfeel.me/sitemap.xml' /tmp/manta-robots.txt
+          curl -fsS http://127.0.0.1:3000/sitemap.xml > /tmp/manta-sitemap.xml
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('/tmp/manta-sitemap.xml').getroot()
+          urls = [item.text for item in root.findall('{http://www.sitemaps.org/schemas/sitemap/0.9}url/{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+          assert urls == ['https://manta.elfeel.me/', 'https://manta.elfeel.me/demo'], urls
+          PY
