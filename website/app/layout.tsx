@@ -5,9 +5,27 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://manta.elfeel.me"),
   title: "MANTA — Metadata-only mobile threat detection",
   description:
     "Bachelor thesis and working prototype for privacy-aware anomaly detection on encrypted Android traffic.",
+  alternates: { canonical: "https://manta.elfeel.me/" },
+  openGraph: {
+    type: "website",
+    siteName: "MANTA",
+    url: "https://manta.elfeel.me/",
+    title: "MANTA — Metadata-only mobile threat detection",
+    description:
+      "Bachelor thesis and working prototype for privacy-aware anomaly detection on encrypted Android traffic.",
+    images: [{ url: "/elephant-logo.png", width: 512, height: 512, alt: "MANTA" }],
+  },
+  twitter: {
+    card: "summary",
+    title: "MANTA — Metadata-only mobile threat detection",
+    description:
+      "Bachelor thesis and working prototype for privacy-aware anomaly detection on encrypted Android traffic.",
+    images: ["/elephant-logo.png"],
+  },
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
@@ -15,7 +33,25 @@ export const metadata: Metadata = {
   },
 };
 
-const repoUrl = "https://github.com/Resistine/feel-bachelor";
+const repoUrl = "https://github.com/elephancy/MANTA";
+
+const mantaStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "MANTA",
+  url: "https://manta.elfeel.me/",
+  applicationCategory: "SecurityApplication",
+  operatingSystem: "Android, Web",
+  description:
+    "Privacy-aware anomaly detection prototype on encrypted Android network metadata.",
+  codeRepository: repoUrl,
+  author: {
+    "@type": "Person",
+    "@id": "https://elfeel.me/#mahmoud-elfeel",
+    name: "Mahmoud Elfeel",
+    url: "https://elfeel.me",
+  },
+};
 
 function GitHubIcon() {
   return (
@@ -32,6 +68,12 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(mantaStructuredData).replace(/</g, "\\u003c"),
+          }}
+        />
         <header className="site-header">
           <div className="container nav-track">
             <Link href="/" className="brand" aria-label="MANTA home">
